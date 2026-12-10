@@ -1,0 +1,10 @@
+==========================================
+  TESTES INTERNOS (admin -> DMZ)
+==========================================
+T1: OK - HTTP 200 e pagina inicial exibe Caio Henrique e Nicole Emanuele.
+T2: OK - HTTP 200 e JSON valido em /api/status: {"status":"ok","service":"nginx","team":["Caio Henrique","Nicole Emanuele"],"server_name":"caio-nicole.lsor.local","host":"web","network":"dmz (10.10.1.80/24)"}
+T3: OK - HTTP 404 com pagina personalizada da dupla.
+T4: OK - SSH por chave autenticou sem senha e retornou hostname 'bastion'.
+T5: OK - SSH sem chave recusado corretamente: caionicole@10.10.1.22: Permission denied (publickey).  
+------------------------------------------
+Resumo internos: 5/5 testes passaram.

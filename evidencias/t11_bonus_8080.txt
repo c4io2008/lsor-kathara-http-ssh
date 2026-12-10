@@ -1,0 +1,2 @@
+GET http://127.0.0.1:8080/api/status -> HTTP 200
+{"status":"ok","service":"nginx","team":["Caio Henrique","Nicole Emanuele"],"server_name":"caio-nicole.lsor.local","host":"web","network":"dmz (10.10.1.80/24)"}

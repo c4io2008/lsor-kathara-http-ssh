@@ -1,0 +1,20 @@
+#!/bin/bash
+ip addr add 10.10.1.22/24 dev eth0
+ip link set eth0 up
+ip route add default via 10.10.1.1
+
+if ! id -u caionicole >/dev/null 2>&1; then
+    useradd -m -s /bin/bash caionicole
+fi
+passwd -l caionicole >/dev/null 2>&1 || true
+
+mkdir -p /home/caionicole/.ssh /var/run/sshd
+touch /home/caionicole/.ssh/authorized_keys
+chown -R caionicole:caionicole /home/caionicole/.ssh
+chmod 700 /home/caionicole/.ssh
+chmod 600 /home/caionicole/.ssh/authorized_keys
+
+rm -f /etc/ssh/ssh_host_*
+ssh-keygen -A
+
+/usr/sbin/sshd -t && /usr/sbin/sshd

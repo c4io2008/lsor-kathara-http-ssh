@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LSOR - Portal Web | Caio Henrique &amp; Nicole Emanuele</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #172554 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .container {
+      max-width: 780px;
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+    h1 { font-size: 1.9rem; margin-bottom: 0.5rem; }
+    .team {
+      font-size: 1.15rem;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 1.25rem;
+    }
+    p { color: var(--muted); line-height: 1.6; margin-bottom: 1rem; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1rem;
+      margin: 1.5rem 0;
+    }
+    .box {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+    }
+    .box h2 { font-size: 0.95rem; color: var(--accent); margin-bottom: 0.35rem; }
+    .box p { font-size: 0.9rem; margin: 0; }
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 1.25rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+    }
+    button {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      padding: 0.55rem 1rem;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    code {
+      background: #0f172a;
+      padding: 0.25rem 0.5rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      color: #e2e8f0;
+    }
+    pre {
+      margin-top: 0.75rem;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.85rem;
+      font-size: 0.82rem;
+      color: var(--ok);
+      overflow-x: auto;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <span class="badge">Kathar&aacute; &middot; Servi&ccedil;os de Rede (HTTP &amp; SSH)</span>
+    <h1>Portal Corporativo Publicado via DMZ</h1>
+    <div class="team">Integrantes da dupla: Caio Henrique &amp; Nicole Emanuele</div>
+    <p>
+      Este servi&ccedil;o HTTP est&aacute; rodando em <strong>NGINX</strong> dentro da rede isolada
+      <code>dmz</code> (<code>10.10.1.80/24</code>) e &eacute; publicado com seguran&ccedil;a para a Internet
+      simulada (<code>203.0.113.1</code>) por meio de <strong>DNAT</strong> e firewall stateful com pol&iacute;tica
+      <code>FORWARD DROP</code> no roteador <code>gw</code>.
+    </p>
+    <div class="grid">
+      <div class="box">
+        <h2>Server Name</h2>
+        <p><code>caio-nicole.lsor.local</code></p>
+      </div>
+      <div class="box">
+        <h2>Acesso Externo (DNAT)</h2>
+        <p><code>203.0.113.1:80 &rarr; 10.10.1.80:80</code></p>
+      </div>
+      <div class="box">
+        <h2>Administra&ccedil;&atilde;o Remota</h2>
+        <p><code>bastion (10.10.1.22:22)</code><br>via porta externa <code>2222</code></p>
+      </div>
+    </div>
+    <div class="status-bar">
+      <button type="button" onclick="checkStatus()">Consultar /api/status</button>
+      <span>Endpoint JSON: <code>GET /api/status</code></span>
+    </div>
+    <pre id="status-out"></pre>
+  </main>
+  <script>
+    async function checkStatus() {
+      const out = document.getElementById('status-out');
+      out.style.display = 'block';
+      out.textContent = 'Consultando /api/status...';
+      try {
+        const res = await fetch('/api/status');
+        const data = await res.json();
+        out.textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        out.textContent = 'Erro ao consultar /api/status: ' + err;
+      }
+    }
+  </script>
+</body>
+</html>
