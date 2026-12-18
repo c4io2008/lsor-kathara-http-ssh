@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apresentação LSOR — Serviços de Rede no Kathará | Caio Henrique &amp; Nicole Emanuele</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg-card: #131c31;
+      --bg-code: #090e1a;
+      --border: #26344d;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #f87171;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      background: #050811;
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      height: 100%;
+    }
+
+    .deck {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      padding: 24px 16px 72px;
+    }
+
+    .slide {
+      width: 1280px;
+      height: 720px;
+      background: radial-gradient(circle at top right, #172554 0%, var(--bg) 55%);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 44px 56px 52px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+      flex-shrink: 0;
+    }
+
+    .slide-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+      margin-bottom: 22px;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .time-pill {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    h1 {
+      font-size: 46px;
+      line-height: 1.15;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    h2 {
+      font-size: 30px;
+      line-height: 1.2;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+
+    h3 {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    p, li {
+      font-size: 17px;
+      line-height: 1.48;
+      color: #cbd5e1;
+    }
+
+    ul { padding-left: 20px; }
+    li { margin-bottom: 7px; }
+
+    code {
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 14.5px;
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      color: #7dd3fc;
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    pre {
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.45;
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      color: #e2e8f0;
+      overflow: hidden;
+      white-space: pre-wrap;
+    }
+
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+      align-items: stretch;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .card {
+      background: rgba(19, 28, 49, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+
+    .card-ok { border-left: 4px solid var(--ok); }
+    .card-warn { border-left: 4px solid var(--warn); }
+    .card-accent { border-left: 4px solid var(--accent); }
+    .card-danger { border-left: 4px solid var(--danger); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 15px;
+      background: rgba(19, 28, 49, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    th, td {
+      padding: 10px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .slide-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid rgba(38, 52, 77, 0.7);
+      padding-top: 10px;
+      margin-top: 16px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .cover-center {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      height: 100%;
+      gap: 20px;
+    }
+
+    .subtitle {
+      font-size: 22px;
+      color: #cbd5e1;
+      max-width: 920px;
+      line-height: 1.45;
+    }
+
+    .meta-row {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .meta-chip {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 18px;
+      font-size: 16px;
+    }
+
+    .meta-chip strong { color: var(--accent); }
+
+    .badge-ok { color: var(--ok); font-weight: 700; }
+    .badge-warn { color: var(--warn); font-weight: 700; }
+
+    /* Controles de apresentacao na tela (ocultos no PDF) */
+    .controls {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(11, 17, 32, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      backdrop-filter: blur(8px);
+      z-index: 100;
+      font-size: 14px;
+    }
+
+    .controls button {
+      background: var(--accent);
+      color: #0b1120;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .controls button.secondary {
+      background: #1e293b;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    body.present-mode .deck {
+      padding: 0;
+      gap: 0;
+      height: 100vh;
+      justify-content: center;
+    }
+
+    body.present-mode .slide {
+      display: none;
+    }
+
+    body.present-mode .slide.active {
+      display: flex;
+    }
+
+    @media print {
+      @page {
+        size: 1280px 720px;
+        margin: 0;
+      }
+      html, body {
+        background: var(--bg);
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .controls { display: none !important; }
+      .deck {
+        padding: 0 !important;
+        gap: 0 !important;
+        display: block !important;
+      }
+      .slide {
+        display: flex !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        page-break-after: always;
+        break-after: page;
+        margin: 0 !important;
+      }
+      .slide:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck" id="deck">
+
+    <!-- SLIDE 1: CAPA -->
+    <section class="slide active">
+      <div class="cover-center">
+        <div><span class="tag">LSOR &middot; Serviços de Rede no Linux (HTTP &amp; SSH)</span></div>
+        <h1>Serviços de Rede no Kathará:<br>Publicar com Segurança e Acesso Externo</h1>
+        <p class="subtitle">
+          Laboratório reproduzível com segmentação <strong>Internet / DMZ / LAN</strong>, servidor
+          <strong>NGINX</strong> customizado, <strong>OpenSSH</strong> endurecido, <strong>DNAT</strong>,
+          firewall stateful (<code>FORWARD DROP</code>) e exposição real via Docker (bônus <code>:8080</code>).
+        </p>
+        <div class="meta-row">
+          <div class="meta-chip"><strong>Dupla:</strong> Caio Henrique &amp; Nicole Emanuele</div>
+          <div class="meta-chip"><strong>Docker Hub:</strong> <code>c4iozer4/lsor-web:1.0</code> &amp; <code>c4iozer4/lsor-tools:1.0</code></div>
+          <div class="meta-chip"><strong>Entrega:</strong> Tag <code>v1.0</code> + Bônus <code>+10</code></div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Caio Henrique &amp; Nicole Emanuele</span>
+        <span>Slide 1 / 10</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: PROBLEMA E TOPOLOGIA -->
+    <section class="slide">
+      <div>
+        <div class="slide-header">
+          <div>
+            <span class="tag">1. Problema &amp; Topologia</span>
+            <h2>Cenário de Rede Segmentado no Kathará</h2>
+          </div>
+          <span class="time-pill">~2 min</span>
+        </div>
+      </div>
+      <div class="slide-body">
+        <div class="grid-2" style="grid-template-columns: 1.08fr 0.92fr; align-items: center;">
+          <div class="card">
+            <h3>Arquitetura e Fluxos</h3>
+            <svg viewBox="0 0 560 320" width="100%" xmlns="http://www.w3.org/2000/svg" style="margin-top: 6px;">
+              <!-- ext -->
+              <rect x="18" y="120" width="118" height="72" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+              <text x="77" y="148" fill="#38bdf8" font-size="15" font-weight="bold" text-anchor="middle">ext</text>
+              <text x="77" y="167" fill="#cbd5e1" font-size="12" text-anchor="middle">203.0.113.50/24</text>
+              <text x="77" y="183" fill="#94a3b8" font-size="11" text-anchor="middle">sem rota padrão</text>
+
+              <!-- gw -->
+              <rect x="206" y="106" width="142" height="100" rx="12" fill="#172554" stroke="#f59e0b" stroke-width="2.5"/>
+              <text x="277" y="132" fill="#f59e0b" font-size="16" font-weight="bold" text-anchor="middle">gw (Firewall/NAT)</text>
+              <text x="277" y="152" fill="#e2e8f0" font-size="11.5" text-anchor="middle">eth0: 203.0.113.1 (inet)</text>
+              <text x="277" y="168" fill="#e2e8f0" font-size="11.5" text-anchor="middle">eth1: 10.10.1.1 (dmz)</text>
+              <text x="277" y="184" fill="#e2e8f0" font-size="11.5" text-anchor="middle">eth2: 10.10.2.1 (lan)</text>
+              <text x="277" y="200" fill="#38bdf8" font-size="11" text-anchor="middle">eth3: bridged (:8080)</text>
+
+              <!-- web -->
+              <rect x="414" y="26" width="130" height="68" rx="10" fill="#1e293b" stroke="#22c55e" stroke-width="2"/>
+              <text x="479" y="52" fill="#22c55e" font-size="15" font-weight="bold" text-anchor="middle">web (NGINX)</text>
+              <text x="479" y="70" fill="#cbd5e1" font-size="12" text-anchor="middle">10.10.1.80/24</text>
+              <text x="479" y="85" fill="#94a3b8" font-size="11" text-anchor="middle">dmz &middot; porta 80</text>
+
+              <!-- bastion -->
+              <rect x="414" y="122" width="130" height="68" rx="10" fill="#1e293b" stroke="#a78bfa" stroke-width="2"/>
+              <text x="479" y="148" fill="#a78bfa" font-size="15" font-weight="bold" text-anchor="middle">bastion (SSH)</text>
+              <text x="479" y="166" fill="#cbd5e1" font-size="12" text-anchor="middle">10.10.1.22/24</text>
+              <text x="479" y="181" fill="#94a3b8" font-size="11" text-anchor="middle">dmz &middot; porta 22</text>
+
+              <!-- admin -->
+              <rect x="414" y="220" width="130" height="68" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+              <text x="479" y="246" fill="#38bdf8" font-size="15" font-weight="bold" text-anchor="middle">admin (LAN)</text>
+              <text x="479" y="264" fill="#cbd5e1" font-size="12" text-anchor="middle">10.10.2.10/24</text>
+              <text x="479" y="279" fill="#94a3b8" font-size="11" text-anchor="middle">lan &middot; gestão</text>
+
+              <!-- host bonus -->
+              <rect x="206" y="14" width="142" height="44" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-dasharray="4 3" stroke-width="1.5"/>
+              <text x="277" y="34" fill="#38bdf8" font-size="12" font-weight="bold" text-anchor="middle">Host / Celular (Bônus)</text>
+              <text x="277" y="49" fill="#94a3b8" font-size="11" text-anchor="middle">http://&lt;IP&gt;:8080</text>
+
+              <!-- Lines -->
+              <line x1="136" y1="156" x2="206" y2="156" stroke="#f59e0b" stroke-width="2.5"/>
+              <text x="171" y="147" fill="#fbbf24" font-size="10.5" text-anchor="middle">80 / 2222</text>
+
+              <line x1="277" y1="58" x2="277" y2="106" stroke="#38bdf8" stroke-dasharray="4 3" stroke-width="2"/>
+              <line x1="348" y1="132" x2="414" y2="62" stroke="#22c55e" stroke-width="2"/>
+              <line x1="348" y1="156" x2="414" y2="156" stroke="#a78bfa" stroke-width="2"/>
+              <line x1="348" y1="184" x2="414" y2="252" stroke="#38bdf8" stroke-width="2"/>
+            </svg>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 14px;">
+            <div class="card card-accent">
+              <h3>Objetivo do Projeto</h3>
+              <p>Publicar o portal web da organização e liberar acesso administrativo remoto seguro sem expor a rede interna (<code>10.10.0.0/16</code>).</p>
+            </div>
+            <div class="card card-ok">
+              <h3>Separação em 3 Domínios</h3>
+              <ul>
+                <li><strong><code>inet</code> (<code>203.0.113.0/24</code>):</strong> Internet simulada (TEST-NET-3); <code>ext</code> só enxerga o IP público do <code>gw</code>.</li>
+                <li><strong><code>dmz</code> (<code>10.10.1.0/24</code>):</strong> serviços expostos (<code>web</code> e <code>bastion</code>), sem iniciar conexões para a LAN.</li>
+                <li><strong><code>lan</code> (<code>10.10.2.0/24</code>):</strong> estação <code>admin</code> com acesso interno e saída via <code>MASQUERADE</code>.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Problema e Topologia</span>
+        <span>Slide 2 / 10</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: 5W1H HTTP -->
+    <section class="slide">
+      <div>
+        <div class="slide-header">
+          <div>
+            <span class="tag">2. Visão de Pássaro</span>
+            <h2>5W1H do Serviço HTTP (NGINX)</h2>
+          </div>
+          <span class="time-pill">~1,5 min</span>
+        </div>
+      </div>
+      <div class="slide-body">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 18%;">Pergunta</th>
+              <th>Aplicação no Laboratório</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>What (O quê?)</strong></td>
+              <td>Protocolo de aplicação cliente-servidor (stateless) sobre TCP para entrega de HTML e API JSON (<code>/api/status</code>).</td>
+            </tr>
+            <tr>
+              <td><strong>Why (Por quê?)</strong></td>
+              <td>Disponibilizar o portal institucional e um endpoint de status padronizado para clientes internos e externos.</td>
+            </tr>
+            <tr>
+              <td><strong>Where (Onde?)</strong></td>
+              <td>Servidor <code>web</code> (<code>10.10.1.80:80</code>) na <code>dmz</code>, publicado no <code>gw</code> em <code>203.0.113.1:80</code> e na porta bônus <code>8080</code>.</td>
+            </tr>
+            <tr>
+              <td><strong>When (Quando?)</strong></td>
+              <td>A cada requisição HTTP (<code>GET /</code>, <code>GET /api/status</code> ou rotas inexistentes retornando <code>404</code> personalizado).</td>
+            </tr>
+            <tr>
+              <td><strong>Who (Quem?)</strong></td>
+              <td>Cliente externo (<code>ext</code>), administrador interno (<code>admin</code>) e dispositivos na rede local (bônus), atendidos pelo <strong>NGINX</strong>.</td>
+            </tr>
+            <tr>
+              <td><strong>How (Como?)</strong></td>
+              <td>Server block próprio (<code>caio-nicole.lsor.local</code>), tráfego em texto claro na porta <code>80</code> com <code>DNAT</code> preservando o IP de origem no log.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="slide-footer">
+        <span>Visão de Pássaro &mdash; HTTP</span>
+        <span>Slide 3 / 10</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: 5W1H SSH -->
+    <section class="slide">
+      <div>
+        <div class="slide-header">
+          <div>
+            <span class="tag">2. Visão de Pássaro</span>
+            <h2>5W1H do Serviço SSH (OpenSSH)</h2>
+          </div>
+          <span class="time-pill">~1,5 min</span>
+        </div>
+      </div>
+      <div class="slide-body">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 18%;">Pergunta</th>
+              <th>Aplicação no Laboratório</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>What (O quê?)</strong></td>
+              <td>Protocolo criptográfico para administração remota segura com confidencialidade, integridade e autenticação forte.</td>
+            </tr>
+            <tr>
+              <td><strong>Why (Por quê?)</strong></td>
+              <td>Evitar envio de credenciais e comandos em texto claro (como ocorreria no Telnet/HTTP) e bloquear força bruta por senha.</td>
+            </tr>
+            <tr>
+              <td><strong>Where (Onde?)</strong></td>
+              <td>Servidor <code>bastion</code> (<code>10.10.1.22:22</code>) na <code>dmz</code>, publicado externamente via porta <code>2222</code> no <code>gw</code> (<code>203.0.113.1:2222</code>).</td>
+            </tr>
+            <tr>
+              <td><strong>When (Quando?)</strong></td>
+              <td>Durante conexões administrativas a partir do <code>admin</code> (<code>lan</code>) ou acesso remoto autorizado do <code>ext</code> (<code>inet</code>).</td>
+            </tr>
+            <tr>
+              <td><strong>Who (Quem?)</strong></td>
+              <td>Exclusivamente o usuário da dupla <code>caionicole</code> (<code>AllowUsers caionicole</code>); login como <code>root</code> desativado (<code>PermitRootLogin no</code>).</td>
+            </tr>
+            <tr>
+              <td><strong>How (Como?)</strong></td>
+              <td>Hardening em <code>/etc/ssh/sshd_config.d/99-bastion.conf</code>, somente chave pública <strong>Ed25519</strong> e chaves de host via <code>ssh-keygen -A</code> no boot.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="slide-footer">
+        <span>Visão de Pássaro &mdash; SSH</span>
+        <span>Slide 4 / 10</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: IMAGENS CUSTOMIZADAS -->
+    <section class="slide">
+      <div>
+        <div class="slide-header">
+          <div>
+            <span class="tag">3. Imagens Docker</span>
+            <h2>Dockerfiles, Build e Publicação no Docker Hub</h2>
+          </div>
+          <span class="time-pill">~2 min</span>
+        </div>
+      </div>
+      <div class="slide-body">
+        <div class="grid-3">
+          <div class="card card-ok">
+            <h3><code>c4iozer4/lsor-web:1.0</code></h3>
+            <ul>
+              <li>Base: <code>FROM kathara/base</code></li>
+              <li>Instala <code>nginx</code> e remove o site <code>default</code></li>
+              <li>Usa <code>COPY</code> para embutir <code>index.html</code>, <code>404.html</code> e <code>lsor-site.conf</code></li>
+              <li>Valida sintaxe no build com <code>nginx -t</code></li>
+            </ul>
+          </div>
+          <div class="card card-accent">
+            <h3><code>c4iozer4/lsor-tools:1.0</code></h3>
+            <ul>
+              <li>Base: <code>FROM kathara/base</code></li>
+              <li>Instala <code>nmap</code>, <code>jq</code> e <code>dnsutils</code></li>
+              <li>Usada em <code>admin</code> e <code>ext</code> para auditoria de portas e validação de JSON</li>
+              <li>Imagem enxuta com limpeza de cache <code>apt</code></li>
+            </ul>
+          </div>
+          <div class="card card-warn">
+            <h3><code>kathara/base</code></h3>
+            <ul>
+              <li>Usada em <code>gw</code> e <code>bastion</code></li>
+              <li>Já traz <code>openssh-server</code>, <code>iptables</code>, <code>tcpdump</code> e <code>curl</code></li>
+              <li>Configurações injetadas por pastas do lab (<code>gw/</code>, <code>bastion/</code>)</li>
+              <li><code>ssh-keygen -A</code> garante chaves de host únicas por boot</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card" style="margin-top: 18px;">
+          <h3>Reprodutibilidade no <code>lab.conf</code></h3>
+          <p>Qualquer máquina com Docker e Kathará executa <code>git clone</code> + <code>kathara lstart</code> e faz o pull automático das imagens públicas <code>c4iozer4/lsor-web:1.0</code> e <code>c4iozer4/lsor-tools:1.0</code>, sem precisar rodar <code>docker build</code> local.</p>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Imagens Customizadas &amp; Docker Hub</span>
+        <span>Slide 5 / 10</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: SEGURANCA E FIREWALL -->
+    <section class="slide">
+      <div>
+        <div class="slide-header">
+          <div>
+            <span class="tag">Visão de Peixe &middot; Segurança</span>
+            <h2>Firewall Stateful, DNAT e Hardening do OpenSSH</h2>
+          </div>
+          <span class="time-pill">Arquitetura</span>
+        </div>
+      </div>
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="card">
+            <h3>Roteador &amp; Firewall (<code>gw/etc/iptables/rules.sh</code>)</h3>
+            <pre>iptables -P FORWARD DROP
+iptables -A FORWARD -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+# inet -> dmz: apenas web:80 e bastion:22
+iptables -A FORWARD -i eth0 -o eth1 -d 10.10.1.80 -p tcp --dport 80 -j ACCEPT
+iptables -A FORWARD -i eth0 -o eth1 -d 10.10.1.22 -p tcp --dport 22 -j ACCEPT
+# lan -> dmz e lan -> inet (com MASQUERADE)
+iptables -A FORWARD -i eth2 -o eth1 -j ACCEPT
+iptables -A FORWARD -i eth2 -o eth0 -j ACCEPT
+# DNAT Internet + Bonus eth3 (:8080 -> :80)
+iptables -t nat -A PREROUTING -i eth0 -p tcp --dport 80 -j DNAT --to 10.10.1.80:80
+iptables -t nat -A PREROUTING -i eth0 -p tcp --dport 2222 -j DNAT --to 10.10.1.22:22
+iptables -t nat -A POSTROUTING -s 10.10.2.0/24 -o eth0 -j MASQUERADE</pre>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 14px;">
+            <div class="card card-accent">
+              <h3>OpenSSH (<code>99-bastion.conf</code>)</h3>
+              <ul>
+                <li><code>PubkeyAuthentication yes</code> e <code>PasswordAuthentication no</code></li>
+                <li><code>PermitRootLogin no</code> e <code>AllowUsers caionicole</code></li>
+                <li><code>MaxAuthTries 3</code>, <code>X11Forwarding no</code>, <code>LoginGraceTime 30</code></li>
+                <li><code>bastion.startup</code> remove <code>/etc/ssh/ssh_host_*</code> e gera novas chaves no boot com <code>ssh-keygen -A</code></li>
+              </ul>
+            </div>
+            <div class="card card-ok">
+              <h3>Por que o <code>web</code> vê <code>203.0.113.50</code> (T10)?</h3>
+              <p>Não aplicamos <code>MASQUERADE</code> na entrada da DMZ. Como o <code>web</code> usa rota padrão <code>via 10.10.1.1</code>, o retorno passa pelo <code>gw</code> naturalmente, preservando o IP real do cliente externo nos logs do NGINX.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Firewall, NAT e Hardening SSH</span>
+        <span>Slide 6 / 10</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: DEMO AO VIVO T1-T11 -->
+    <section class="slide">
+      <div>
+        <div class="slide-header">
+          <div>
+            <span class="tag">4. Demonstração ao Vivo</span>
+            <h2>Roteiro da Demo e Resultados dos Testes (T1–T11)</h2>
+          </div>
+          <span class="time-pill">~5 min</span>
+        </div>
+      </div>
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="card">
+            <h3>Testes Internos (<code>admin</code>) &amp; Externos (<code>ext</code>)</h3>
+            <table>
+              <tbody>
+                <tr><td><strong>T1–T3</strong></td><td><code>admin</code> acessa <code>/</code> (200), <code>/api/status</code> (JSON) e rota inválida (404 custom).</td><td><span class="badge-ok">OK</span></td></tr>
+                <tr><td><strong>T4–T5</strong></td><td><code>admin</code> autentica no <code>bastion</code> por chave; sem chave dá <code>Permission denied</code>.</td><td><span class="badge-ok">OK</span></td></tr>
+                <tr><td><strong>T6–T7</strong></td><td><code>ext</code> acessa HTTP (<code>:80</code>) e SSH (<code>:2222</code>) em <code>203.0.113.1</code> via DNAT.</td><td><span class="badge-ok">OK</span></td></tr>
+                <tr><td><strong>T8</strong></td><td><code>nmap -Pn -p- 203.0.113.1</code>: só <code>80/tcp</code> e <code>2222/tcp</code> abertas.</td><td><span class="badge-ok">OK</span></td></tr>
+                <tr><td><strong>T9</strong></td><td><code>ping 10.10.1.80</code> a partir do <code>ext</code> falha (DMZ protegida).</td><td><span class="badge-ok">OK</span></td></tr>
+                <tr><td><strong>T10–T11</strong></td><td>Log do <code>web</code> registra <code>203.0.113.50</code>; bônus abre em <code>:8080</code>.</td><td><span class="badge-ok">OK</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card">
+            <h3>Saída Real do NMAP Externo (T8)</h3>
+            <pre>Starting Nmap 7.93 ( https://nmap.org )
+Nmap scan report for 203.0.113.1
+Host is up (0.0040s latency).
+Not shown: 65533 closed tcp ports (reset)
+PORT     STATE SERVICE
+80/tcp   open  http
+2222/tcp open  EtherNetIP-1
+
+Nmap done: 1 IP address (1 host up) scanned in 19.44s</pre>
+            <p style="margin-top: 12px;">Comandos da demo: <code>kathara lstart</code> &rarr; <code>testes/internos.sh</code> &rarr; <code>testes/externos.sh</code> &rarr; <code>tcpdump</code> no <code>gw</code>.</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Demonstração ao Vivo &amp; Bateria T1–T11</span>
+        <span>Slide 7 / 10</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: PCAP HTTP VS SSH -->
+    <section class="slide">
+      <div>
+        <div class="slide-header">
+          <div>
+            <span class="tag">4. Evidência de Tráfego</span>
+            <h2>Comparação no <code>gw</code>: HTTP em Texto Claro vs SSH Cifrado</h2>
+          </div>
+          <span class="time-pill">tcpdump / Wireshark</span>
+        </div>
+      </div>
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="card card-danger">
+            <h3>HTTP (<code>http_texto_claro.pcap</code> &middot; porta 80)</h3>
+            <pre>203.0.113.50.43658 &gt; 203.0.113.1.80: Flags [P.]
+GET / HTTP/1.1
+Host: 203.0.113.1
+User-Agent: curl/7.88.1
+
+203.0.113.1.80 &gt; 203.0.113.50.43658: Flags [.]
+HTTP/1.1 200 OK
+Server: nginx/1.22.1
+&lt;!-- HTML completo visivel em texto claro --&gt;</pre>
+            <p style="margin-top: 10px;">Qualquer interceptação na interface <code>eth0</code> do <code>gw</code> lê cabeçalhos, URLs e conteúdo da resposta.</p>
+          </div>
+          <div class="card card-ok">
+            <h3>SSH (<code>ssh_cifrado.pcap</code> &middot; porta 2222)</h3>
+            <pre>203.0.113.50.36740 &gt; 203.0.113.1.2222: Flags [P.]
+SSH-2.0-OpenSSH_9.2p1 Debian-2+deb12u7
+
+203.0.113.1.2222 &gt; 203.0.113.50.36740: Flags [P.]
+SSH-2.0-OpenSSH_9.2p1 Debian-2+deb12u7
+
+# Apos troca de chaves: apenas blocos binarios cifrados
+# Comando "hostname &amp;&amp; id" e saida totalmente ilegíveis</pre>
+            <p style="margin-top: 10px;">Somente a negociação inicial do protocolo é visível; toda a sessão e os comandos trafegam criptografados.</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Evidências de Captura (.pcap)</span>
+        <span>Slide 8 / 10</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: DECISOES E APRENDIZADOS -->
+    <section class="slide">
+      <div>
+        <div class="slide-header">
+          <div>
+            <span class="tag">5. Decisões &amp; Aprendizados</span>
+            <h2>O que Deu Errado, Ajustes e Decisões de Projeto</h2>
+          </div>
+          <span class="time-pill">~2 min</span>
+        </div>
+      </div>
+      <div class="slide-body">
+        <div class="grid-3">
+          <div class="card card-warn">
+            <h3>1. Chaves SSH &amp; <code>/shared</code></h3>
+            <p><strong>Problema:</strong> no Docker Desktop (Windows/OneDrive), o compartilhamento de <code>shared/</code> foi bloqueado.</p>
+            <p style="margin-top: 8px;"><strong>Decisão:</strong> chaves Ed25519 exclusivas de laboratório para <code>admin</code> e <code>ext</code> (risco aceitável só em lab descartável), mantendo <code>ssh-keygen -A</code> no boot do <code>bastion</code>.</p>
+          </div>
+          <div class="card card-accent">
+            <h3>2. <code>ssh</code> consumindo <code>stdin</code></h3>
+            <p><strong>Problema:</strong> ao rodar <code>bash -s &lt; testes/internos.sh</code>, o comando <code>ssh</code> em T4 lia o restante do script da entrada padrão.</p>
+            <p style="margin-top: 8px;"><strong>Solução:</strong> uso da flag <code>ssh -n</code> nos testes automatizados e normalização de quebras de linha LF (<code>.gitattributes</code>).</p>
+          </div>
+          <div class="card card-ok">
+            <h3>3. Interface Bridged (Bônus)</h3>
+            <p><strong>Descoberta:</strong> com <code>gw[bridged]="true"</code> e 3 links declarados (<code>eth0..eth2</code>), o Kathará cria a bridge do host em <code>eth3</code>.</p>
+            <p style="margin-top: 8px;"><strong>Solução:</strong> detecção automática da interface bridged em <code>rules.sh</code> para aplicar <code>DNAT</code> e <code>FORWARD</code> para <code>10.10.1.80:80</code>.</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Decisões Técnicas e Lições Aprendidas</span>
+        <span>Slide 9 / 10</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 10: ENCERRAMENTO -->
+    <section class="slide">
+      <div class="cover-center">
+        <div><span class="tag">Obrigado! &middot; Perguntas</span></div>
+        <h1>Links de Entrega &amp; Reprodução</h1>
+        <div class="grid-2" style="margin-top: 8px;">
+          <div class="card card-accent">
+            <h3>Repositórios Públicos</h3>
+            <ul>
+              <li><strong>Docker Hub (Web):</strong> <code>c4iozer4/lsor-web:1.0</code></li>
+              <li><strong>Docker Hub (Tools):</strong> <code>c4iozer4/lsor-tools:1.0</code></li>
+              <li><strong>GitHub (Tag <code>v1.0</code>):</strong> laboratório completo, testes e evidências</li>
+            </ul>
+          </div>
+          <div class="card card-ok">
+            <h3>Como Reproduzir em 2 Comandos</h3>
+            <pre>git clone &lt;URL_DO_REPOSITORIO&gt;
+cd atividade_redes &amp;&amp; kathara lstart</pre>
+            <p style="margin-top: 10px;"><strong>Apresentação:</strong> Caio Henrique &amp; Nicole Emanuele</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Caio Henrique &amp; Nicole Emanuele</span>
+        <span>Slide 10 / 10</span>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="controls">
+    <button type="button" onclick="prevSlide()">&larr; Anterior</button>
+    <span id="counter">Modo Leitura (10 slides)</span>
+    <button type="button" onclick="nextSlide()">Próximo &rarr;</button>
+    <button type="button" class="secondary" onclick="toggleMode()" id="modeBtn">Modo Apresentação</button>
+    <button type="button" class="secondary" onclick="window.print()">Salvar PDF</button>
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    let current = 0;
+
+    function updateCounter() {
+      const present = document.body.classList.contains('present-mode');
+      document.getElementById('counter').textContent = present
+        ? `Slide ${current + 1} / ${slides.length}`
+        : `Modo Leitura (${slides.length} slides)`;
+      slides.forEach((s, i) => s.classList.toggle('active', i === current));
+    }
+
+    function nextSlide() {
+      if (!document.body.classList.contains('present-mode')) toggleMode();
+      current = Math.min(current + 1, slides.length - 1);
+      updateCounter();
+    }
+
+    function prevSlide() {
+      if (!document.body.classList.contains('present-mode')) toggleMode();
+      current = Math.max(current - 1, 0);
+      updateCounter();
+    }
+
+    function toggleMode() {
+      document.body.classList.toggle('present-mode');
+      const present = document.body.classList.contains('present-mode');
+      document.getElementById('modeBtn').textContent = present ? 'Ver Todos' : 'Modo Apresentação';
+      updateCounter();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') {
+        e.preventDefault();
+        nextSlide();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        prevSlide();
+      } else if (e.key.toLowerCase() === 'p') {
+        toggleMode();
+      }
+    });
+  </script>
+</body>
+</html>
