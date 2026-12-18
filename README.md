@@ -176,4 +176,10 @@ kathara lclean
 │   ├── http_texto_claro.pcap
 │   └── ssh_cifrado.pcap
 └── README.md
+
+Decisões e Aprendizados
+Chaves de host SSH no boot: a imagem kathara/base já traz chaves pré-geradas em /etc/ssh/ssh_host_*. Para atender ao requisito de nunca usar chaves embutidas, o bastion.startup remove as chaves antigas e gera novas com ssh-keygen -A a cada inicialização.
+Flag ssh -n nos scripts de teste: ao executar internos.sh e externos.sh via bash < script.sh, o comando ssh consumia o restante da entrada padrão (stdin) e interrompia o script. A solução foi usar ssh -n nos testes T4, T5 e T7.
+Interface bridged dinâmica no bônus (8080): com gw[bridged]="true", o Kathará cria a interface eth3 após eth0..eth2. O rules.sh identifica essa interface automaticamente e aplica o DNAT para 10.10.1.80:80.
+CRLF vs LF no Windows: scripts editados no Windows com quebra de linha CRLF falhavam no Linux ($'\r': command not found). Adicionamos .gitattributes forçando eol=lf para manter portabilidade entre Windows e Linux.
 ```
