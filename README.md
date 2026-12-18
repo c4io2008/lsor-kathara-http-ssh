@@ -95,8 +95,8 @@ Projeto prático da trilha **Serviços de Rede no Linux: HTTP e SSH**, implement
 
 ### 1. Clonar e subir o cenário
 ```bash
-git clone <URL_DO_REPOSITORIO>
-cd atividade_redes
+git clone https://github.com/c4io2008/lsor-kathara-http-ssh.git
+cd lsor-kathara-http-ssh
 kathara lstart
 ```
 *(Em ambientes Windows sem compartilhamento de pasta habilitado para `/shared`, utilize `kathara lstart --no-shared`.)*
